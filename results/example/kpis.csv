@@ -1,0 +1,6 @@
+policy,total_cost_eur,import_kwh,export_kwh,pv_kwh,pv_curtailed_kwh,self_consumption_ratio,wh_energy_kwh,wh_diverted_kwh,wh_energy_from_pv_share,wh_avg_cost_eur_kwh,wh_min_temp_c,wh_max_temp_c,wh_degree_hours_below_min,wh_unmet_kwh,legionella_longest_gap_h,legionella_missed,end_adjustment_eur,cost_adjusted_eur,import_limit_violation_steps,n_solves,n_fallbacks,solve_time_mean_s,solve_time_max_s,wall_time_s,savings_vs_b0_eur,share_of_pi_savings,savings_vs_b1_eur,gap_to_pi_eur
+mpc,9.3636,64.422,12.52,65.306,0.0,0.8083,59.089,10.659,0.565,0.0815,57.6,85.0,0.0,0.0,75.75,False,-0.2291,9.1345,0,528,0,0.0094,0.0226,10.96,5.9268,0.8922,0.3803,0.7159
+mpc_pf,9.187,60.979,6.657,65.306,0.0,0.8981,61.509,0.0,0.6381,0.0754,57.0,85.0,0.0,0.0,84.25,False,-0.6538,8.5332,0,528,0,0.0091,0.0252,10.56,6.5281,0.9827,0.9816,0.1146
+b1,10.3448,65.34,9.008,65.306,0.0,0.8621,63.519,39.172,0.5809,0.0913,57.68,85.0,0.0,0.0,78.25,False,-0.8301,9.5148,0,0,0,,,0.2,5.5465,0.835,0.0,1.0962
+b0,15.2988,93.892,44.079,65.306,0.0,0.325,57.0,0.0,0.032,0.1886,50.4,66.97,2.003,0.0,72.75,False,-0.2375,15.0613,0,0,0,,,0.01,0.0,0.0,-5.5465,6.6427
+pi,8.98,59.266,5.971,65.306,0.0,0.9086,60.482,0.0,0.6603,0.0733,55.0,85.0,0.0,0.0,84.75,False,-0.5613,8.4186,0,1,0,0.124,0.124,0.19,6.6427,1.0,1.0962,0.0

@@ -1,0 +1,87 @@
+{
+  "_comment": "Parameters of the pipeline (PV + grid + one water heater). Edit values as needed. Keys starting with '_' are comments. Keys you leave out keep their default (hems_wh/config.py, DEFAULTS); unknown keys are rejected. Units are in the key names.",
+
+  "site": {
+    "timezone": "Europe/Helsinki",
+    "time_step_minutes": 15
+  },
+
+  "tariff": {
+    "_comment": "import = (1 + vat) * (spot + retail_margin + network_fee + electricity_tax); export = spot - export_deduction. network_fee_eur_kwh: a number or 24 hourly values (local time).",
+    "vat": 0.255,
+    "retail_margin_eur_kwh": 0.005,
+    "network_fee_eur_kwh": 0.035,
+    "electricity_tax_eur_kwh": 0.0283,
+    "export_deduction_eur_kwh": 0.003,
+    "price_publication_time": "14:00"
+  },
+
+  "grid": {
+    "import_limit_kw": 17.3,
+    "export_limit_kw": 10.0
+  },
+
+  "pv": {
+    "allow_curtailment": true
+  },
+
+  "water_heater": {
+    "_comment": "control_mode: continuous (thyristor/PWM), staged (one relay per element), relay (all elements together).",
+    "volume_l": 300,
+    "control_mode": "continuous",
+    "element_power_kw": [1.0, 1.0, 1.0],
+    "standby_loss_resistance_k_per_kw": 500,
+    "ambient_temp_c": 20,
+    "cold_water_temp_c": 8,
+    "t_min_c": 55,
+    "t_max_c": 85,
+    "t_initial_c": 60,
+    "diverter_enabled": true,
+    "draw_profile_kwh_per_hour": [0.1, 0.05, 0.05, 0.05, 0.05, 0.2, 1.0, 2.0, 1.0, 0.3, 0.2, 0.2,
+                                  0.3, 0.2, 0.2, 0.2, 0.3, 0.5, 0.6, 0.5, 0.8, 1.5, 0.8, 0.2],
+    "legionella": {
+      "enabled": true,
+      "temp_c": 65,
+      "interval_days": 7,
+      "days_since_last_at_start": 3
+    }
+  },
+
+  "base_load": {
+    "default_profile_kw": [0.35, 0.3, 0.3, 0.3, 0.3, 0.35, 0.5, 0.6, 0.5, 0.4, 0.4, 0.4,
+                           0.45, 0.4, 0.4, 0.45, 0.55, 0.7, 0.8, 0.8, 0.7, 0.6, 0.5, 0.4]
+  },
+
+  "forecast": {
+    "_comment": "pv_mode: file | perfect. load_mode: profile | naive | perfect | file. dhw_mode: profile | naive | perfect.",
+    "pv_mode": "file",
+    "load_mode": "naive",
+    "dhw_mode": "profile"
+  },
+
+  "optimizer": {
+    "horizon_max_hours": 36,
+    "horizon_min_hours": 24,
+    "mip_gap": 0.01,
+    "time_limit_s": 10,
+    "threads": 1,
+    "wh_backoff_k": 2.0
+  },
+
+  "penalties": {
+    "wh_shortfall_eur_per_k_h": 1.0,
+    "legionella_miss_eur": 2.0
+  },
+
+  "terminal_values": {
+    "price_quantile": 0.25,
+    "wh_loss_factor": 0.9
+  },
+
+  "baselines": {
+    "b0_thermostat_setpoint_c": 65,
+    "b0_thermostat_deadband_k": 5,
+    "b1_wh_margin_k": 2.0,
+    "b1_lookahead_hours": 24
+  }
+}
