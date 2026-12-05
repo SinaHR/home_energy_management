@@ -6,7 +6,7 @@ This is a closed-loop simulator for the simplest case of a home energy managemen
 - the **grid** connection for import and export, with spot prices;
 - one electric **water heater** whose power the controller sets. The control can be continuous, staged (one relay per element) or a single relay.
 
-This simple pipeline (formulated as a rolling-horizon mixed-integer linear program under uncertainty using `PuLP` and solved in `HiGHS`) is a base for developing more useful systems that include, on top of water heater, floor heating, battery storage, and EV (future commits). The input data can be synthetic (using the data generator scripts) or user-provided files. Note that usefullness of the current pipeline (version 0.1.0) is quite limited. The reasons are: (a) capacity of a sole water heater for affecting the full consumption of a buidling is limited, (b) for a home located in southern Finland, this limited capacity itself is only meaningful during autumn or spring. This is because during summer we have abundant surplus PV and a simple diverter to the water heater alone covers most of the benefit (no real need for an optimizer); and during winter there is no PV, so a simple rule-based plan (turn heater on only when spot price is cheap) is enough.
+This simple pipeline (formulated as a rolling-horizon mixed-integer linear program under uncertainty using `PuLP` and solved in `HiGHS`) is a base for developing more useful systems that include, on top of water heater, floor heating, battery storage, and EV (future commits). The input data can be synthetic (using the data generator scripts) or user-provided files. Note that usefullness of the current pipeline (version 0.1.0) is quite limited. The reasons are: (a) capacity of a sole water heater for affecting the full consumption of a buidling is limited, (b) for a home located in southern Finland, this limited capacity itself is only meaningful during autumn or spring. This is because during summer we have abundant surplus PV and a simple diverter to the water heater alone covers most of the benefit (no real need for an optimizer); and during winter there is no PV, so a simple rule-based plan (turn heater on only when spot price is cheap) is enough. The current synthetic data generator creates realized data (PV, base load, hot-water draw) for 2026-10-03 00:00 – 2026-10-08 12:00 (local time, end exclusive), which is also the pipeline's default simulation window. Spot prices cover 2026-10-02 – 2026-10-08 and PV forecasts are issued every 12 h within that span.
 
 ## How it works
 
@@ -110,6 +110,16 @@ Column names are fixed. Extra columns are ignored.
 **Missing optional files**
 - Without `load_realized.csv` or `dhw_realized.csv`, the default profiles in `params.json` are used.
 
+### Simulation window
+
+The input data may cover any period, as long as the files are consistent:
+
+- **Default window:** the span where all given realized data (`pv_realized`, and `load_realized` / `dhw_realized` if given) exist. `--start` / `--end` select a sub-window; `--end` is exclusive.
+- **No gaps:** realized data must have no missing steps inside the window.
+- **Prices:** `spot_prices.csv` must cover every step of the window. Prices beyond the window are not needed: where the MPC horizon reaches past the known prices, it uses the same quarter-hour on earlier days.
+- **PV forecasts:** with `forecast.pv_mode = file`, `pv_forecast.csv` must have vintages for the window; otherwise set `pv_mode` to `perfect`.
+- **Season:** `cold_water_temp_c`, `ambient_temp_c` and the default load and hot-water profiles in `params.json` are constants; adjust them to the season of your data.
+
 ## Outputs (`results/<name>/`)
 
 | File | Content |
@@ -144,6 +154,8 @@ Column names are fixed. Extra columns are ignored.
 Besides the natural limitation of this pilot study mentioned at the start, I should I also note:
 - The tank is modelled as a volume with unified temperature (ignoring local temperature differences).
 - The PI benchmark enforces only the first legionella deadline in the window.
+- The PI benchmark is one MILP over the whole window (time limit `--pi-time-limit`, default 300 s), so it is meant for windows of days to a few weeks.
+- Forecasts that use "the same quarter-hour on earlier days" (price fallback, naive load and hot-water forecasts) are shifted by one hour for a few days after a daylight-saving change, so avoid windows that cross one.
 - The example data are just synthetic.
 
 ## Next step
