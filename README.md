@@ -172,7 +172,7 @@ Real measurements from a house in southern Finland, for 2026-10-01 – 2026-10-0
 python run_pipeline.py --params config/params_real.json --data-dir data_real
 ```
 
-`config/params_real.json` sets only what differs from the defaults: the tariff (network fee: Caruna Oy General Distribution, 4.19 c/kWh; electricity tax class I 2.325 c/kWh; retail margin −0.3 c/kWh; all without VAT) and the water heater (280 L, three 1 kW elements, staged). Sources are listed in the file.
+`config/params_real.json` sets only what differs from the defaults: the tariff (network fee: Caruna Oy General Distribution, 4.19 c/kWh; electricity tax class I 2.325 c/kWh; retail margin −0.3 c/kWh; all without VAT) and the water heater (280 L, three 1 kW elements, staged; typical-day hot-water profile). Sources are listed in the file.
 
 ### Data preparation: main points (done by Claude)
 
@@ -184,7 +184,8 @@ The data preparation below, and the notebook `data_real_validating/validating.ip
 - **PV forecast (`pv_forecast.csv`):** archived ECMWF IFS runs (00 and 12 UTC, treated as issued 8 h after the run) of tilted irradiance, converted with `kWp × GTI / 1000 × PR × shading`. The system is ~6.5 kWp, about 15° tilt, facing south-west-west; PR = 0.85.
 - **Shading:** the measured PV is about half of what the panel specs predict. Orientation alone does not explain it (even facing west the gap stays at ~1.6×), so an hourly shading factor is fitted against satellite irradiance (EUMETSAT SARAH-3). It is 0.4–0.55 in the morning, 1.0 around 13–15 h and 0.3–0.35 after 17 h. With it, PV computed from satellite irradiance is within 11 % of the measured energy (hourly correlation 0.90).
 - **Forecast quality:** the forecast still over-predicts energy by ~1.45× (correlation 0.78), because ECMWF forecast ~1.6× the irradiance the satellite measured in these days. This is real forecast error and is left in. Fitting the shading on the same five days barely flatters the result (leave-one-day-out gives the same scores). Other models were less biased in this window (ICON-EU, MET Nordic ~1.2×), but five days are too few to choose between them.
-- **Pipeline check:** with only `pv_realized`, `spot_prices` and `pv_forecast`, the pipeline runs with the default config; base load and hot-water draw then come from the default profiles in `params.json`.
+- **Hot-water draw (`dhw_realized.csv`, synthetic):** not measured, so generated in the notebook with a fixed random seed: small draws (toilet, kitchen) during the day and one day with showers. The controller's forecast is a typical day without showers (`draw_profile_kwh_per_hour`), so the shower day is a genuine surprise.
+- **Pipeline check:** the pipeline runs on `data_real/` with `config/params_real.json`. Base load is not provided yet, so it still comes from the default profile.
 
 Weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), based on ECMWF and EUMETSAT data.
 

@@ -11,9 +11,11 @@
   },
 
   "water_heater": {
-    "_comment": "280 L tank, three 1 kW elements switched by separate relays. Other values: defaults.",
+    "_comment": "280 L tank, three 1 kW elements switched by separate relays. draw_profile: forecast of a typical day without showers (toilet and kitchen use 08:30-23:00, ~2.25 kWh/day), matching the routine behind data_real/dhw_realized.csv; showers are not foreseen. Other values: defaults.",
     "volume_l": 280,
     "control_mode": "staged",
-    "element_power_kw": [1.0, 1.0, 1.0]
+    "element_power_kw": [1.0, 1.0, 1.0],
+    "draw_profile_kwh_per_hour": [0, 0, 0, 0, 0, 0, 0, 0, 0.08, 0.155, 0.155, 0.155,
+                                  0.155, 0.155, 0.155, 0.155, 0.155, 0.155, 0.155, 0.155, 0.155, 0.155, 0.155, 0]
   }
 }
