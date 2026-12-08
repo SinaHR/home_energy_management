@@ -165,14 +165,26 @@ Real measurements from a house in southern Finland, for 2026-10-01 – 2026-10-0
 | Folder | Content |
 |---|---|
 | `data_real_raw/` | Raw exports: PV production (`PV_*.csv`, W, 5 min) and grid consumption / exported excess production (`Grid_*.csv`, kWh, 15 min). |
-| `data_real_validating/validating.ipynb` | Converts the raw data into the pipeline format and fetches the spot prices. |
+| `data_real_validating/validating.ipynb` | Converts the raw data into the pipeline format, builds the PV forecasts and fetches the spot prices. |
 | `data_real/` | Output of the notebook, with the standard file names of `data/`. |
 
 ```bash
 python run_pipeline.py --data-dir data_real
 ```
 
-There is no `pv_forecast.csv` for the real data yet, so `forecast.pv_mode` must be `perfect` until one is added.
+### Data preparation: main points (done by Claude)
+
+The data preparation below, and the notebook `data_real_validating/validating.ipynb` that implements it, were done by **Claude** (Anthropic's AI assistant, in Claude Code). The repository owner made the decisions and provided the PV system details (size, tilt, orientation, inverter limit, heavy shading).
+
+- **Timestamps:** the raw files have naive local times; they are localized to `Europe/Helsinki` and written as ISO 8601 interval starts with offset (`2026-10-01T00:00:00+03:00`), like the example data.
+- **PV realized:** five daily 5-min files (W) stacked in time order and averaged to 15 min in kW (480 steps, no gaps).
+- **Spot prices:** FI day-ahead, 15 min, EUR/MWh without VAT. They match the exchange price in the retailer export exactly.
+- **PV forecast (`pv_forecast.csv`):** archived ECMWF IFS runs (00 and 12 UTC, treated as issued 8 h after the run) of tilted irradiance, converted with `kWp × GTI / 1000 × PR × shading`. The system is ~6.5 kWp, about 15° tilt, facing south-west-west; PR = 0.85.
+- **Shading:** the measured PV is about half of what the panel specs predict. Orientation alone does not explain it (even facing west the gap stays at ~1.6×), so an hourly shading factor is fitted against satellite irradiance (EUMETSAT SARAH-3). It is 0.4–0.55 in the morning, 1.0 around 13–15 h and 0.3–0.35 after 17 h. With it, PV computed from satellite irradiance is within 11 % of the measured energy (hourly correlation 0.90).
+- **Forecast quality:** the forecast still over-predicts energy by ~1.45× (correlation 0.78), because ECMWF forecast ~1.6× the irradiance the satellite measured in these days. This is real forecast error and is left in. Fitting the shading on the same five days barely flatters the result (leave-one-day-out gives the same scores). Other models were less biased in this window (ICON-EU, MET Nordic ~1.2×), but five days are too few to choose between them.
+- **Pipeline check:** with only `pv_realized`, `spot_prices` and `pv_forecast`, the pipeline runs with the default config; base load and hot-water draw then come from the default profiles in `params.json`.
+
+Weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), based on ECMWF and EUMETSAT data.
 
 **Spot prices are not included in this repository.** The FI day-ahead prices come from the [Energy-Charts API](https://api.energy-charts.info/) (Fraunhofer ISE), whose licence allows private and internal use only. Run the notebook to download them into `data_real/spot_prices.csv`, which is git-ignored. Notebook outputs are stripped on commit by `nbstripout` (see `.gitattributes`) so that no prices end up in the repository through them either.
 
