@@ -6,3 +6,4 @@ pulp>=2.8,<3      # PuLP 3/4 changed the modelling API
 highspy>=1.7      # HiGHS solver used through PuLP
 pytest>=7         # tests only
 ipykernel>=6      # run notebooks in the project venv
+nbstripout>=0.7   # dev: strips notebook outputs on commit (git filter, see .gitattributes)

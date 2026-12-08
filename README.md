@@ -158,6 +158,24 @@ Besides the natural limitation of this pilot study mentioned at the start, I sho
 - Forecasts that use "the same quarter-hour on earlier days" (price fallback, naive load and hot-water forecasts) are shifted by one hour for a few days after a daylight-saving change, so avoid windows that cross one.
 - The example data are just synthetic.
 
+## Real data (work in progress)
+
+Real measurements from a house in southern Finland, for 2026-10-01 – 2026-10-05:
+
+| Folder | Content |
+|---|---|
+| `data_real_raw/` | Raw exports: PV production (`PV_*.csv`, W, 5 min) and grid consumption / exported excess production (`Grid_*.csv`, kWh, 15 min). |
+| `data_real_validating/validating.ipynb` | Converts the raw data into the pipeline format and fetches the spot prices. |
+| `data_real/` | Output of the notebook, with the standard file names of `data/`. |
+
+```bash
+python run_pipeline.py --data-dir data_real
+```
+
+There is no `pv_forecast.csv` for the real data yet, so `forecast.pv_mode` must be `perfect` until one is added.
+
+**Spot prices are not included in this repository.** The FI day-ahead prices come from the [Energy-Charts API](https://api.energy-charts.info/) (Fraunhofer ISE), whose licence allows private and internal use only. Run the notebook to download them into `data_real/spot_prices.csv`, which is git-ignored. Notebook outputs are stripped on commit by `nbstripout` (see `.gitattributes`) so that no prices end up in the repository through them either.
+
 ## Next step
 
 The next natural dev is to test the pipeline on real data.
