@@ -1,0 +1,19 @@
+{
+  "_comment": "Parameters for the real-data case (data_real/). Only values that differ from the defaults in hems_wh/config.py are listed; everything else keeps its default. Run: python run_pipeline.py --params config/params_real.json --data-dir data_real",
+
+  "tariff": {
+    "_comment": "All EUR/kWh without VAT. Network fee: Caruna Oy General Distribution (Yleissiirto) 4.19 c/kWh, price list of 1 Sep 2024, still current in Oct 2026 (caruna.fi/en/pricelist). Electricity tax class I: 2.24 c/kWh + strategic stockpile fee 0.085 c/kWh from 1 Apr 2026 (vero.fi). VAT and retail margin read from the retailer's export (commission -0.3 c/kWh). Export deduction: default (not known); Caruna charges no network fee on production up to 100 kW.",
+    "vat": 0.255,
+    "retail_margin_eur_kwh": -0.003,
+    "network_fee_eur_kwh": 0.0419,
+    "electricity_tax_eur_kwh": 0.02325,
+    "export_deduction_eur_kwh": 0.003
+  },
+
+  "water_heater": {
+    "_comment": "280 L tank, three 1 kW elements switched by separate relays. Other values: defaults.",
+    "volume_l": 280,
+    "control_mode": "staged",
+    "element_power_kw": [1.0, 1.0, 1.0]
+  }
+}

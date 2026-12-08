@@ -169,8 +169,10 @@ Real measurements from a house in southern Finland, for 2026-10-01 – 2026-10-0
 | `data_real/` | Output of the notebook, with the standard file names of `data/`. |
 
 ```bash
-python run_pipeline.py --data-dir data_real
+python run_pipeline.py --params config/params_real.json --data-dir data_real
 ```
+
+`config/params_real.json` sets only what differs from the defaults: the tariff (network fee: Caruna Oy General Distribution, 4.19 c/kWh; electricity tax class I 2.325 c/kWh; retail margin −0.3 c/kWh; all without VAT) and the water heater (280 L, three 1 kW elements, staged). Sources are listed in the file.
 
 ### Data preparation: main points (done by Claude)
 
